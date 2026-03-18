@@ -1,0 +1,166 @@
+{
+    "name": "Actividad Clima",
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "hours"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          0,
+          0
+        ],
+        "id": "276a81f8-ddef-411b-84d8-ff3f8e73fe87",
+        "name": "Schedule Trigger"
+      },
+      {
+        "parameters": {
+          "url": "https://api.open-meteo.com/v1/forecast?latitude=7.125&longitude=-73.1198&current_weather=true",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          208,
+          0
+        ],
+        "id": "e2fa7446-b431-483c-80ea-ed06d0e7015e",
+        "name": "Obtener clima"
+      },
+      {
+        "parameters": {
+          "jsCode": "const weather = $json.current_weather;\n\nreturn [\n{\n  temperatura: weather.temperature,\n  viento: weather.windspeed,\n  mensaje: `Temperatura actual ${weather.temperature}°C con viento de ${weather.windspeed} km/h`\n}\n];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          416,
+          0
+        ],
+        "id": "01bee8e9-c11e-44c6-b464-9423c6a41269",
+        "name": "Code in JavaScript"
+      },
+      {
+        "parameters": {
+          "modelId": {
+            "__rl": true,
+            "value": "models/gemma-3-4b-it",
+            "mode": "list",
+            "cachedResultName": "models/gemma-3-4b-it"
+          },
+          "messages": {
+            "values": [
+              {
+                "content": "=Haz un mensaje bonito de usuario donde se vea bonito:\n\n{{$json[\"mensaje\"]}}"
+              }
+            ]
+          },
+          "builtInTools": {},
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.googleGemini",
+        "typeVersion": 1.1,
+        "position": [
+          624,
+          0
+        ],
+        "id": "cf2da159-2535-4740-9d6d-5b09e494f1d5",
+        "name": "Message a model",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "Ra2KZIMpbYCqSTKt",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "1547889752",
+          "text": "={{$json[\"content\"][\"parts\"][0][\"text\"]}}",
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          976,
+          0
+        ],
+        "id": "2ab63cd2-d05b-4b8d-b7d7-945b96640d6e",
+        "name": "Send a text message",
+        "webhookId": "84696a9f-b122-48c8-8012-247ef3d648d9",
+        "credentials": {
+          "telegramApi": {
+            "id": "IRTZbpfVX7B1bJfE",
+            "name": "Telegram account"
+          }
+        }
+      }
+    ],
+    "pinData": {},
+    "connections": {
+      "Schedule Trigger": {
+        "main": [
+          [
+            {
+              "node": "Obtener clima",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Obtener clima": {
+        "main": [
+          [
+            {
+              "node": "Code in JavaScript",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Code in JavaScript": {
+        "main": [
+          [
+            {
+              "node": "Message a model",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Message a model": {
+        "main": [
+          [
+            {
+              "node": "Send a text message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": false
+    },
+    "versionId": "022466f8-9325-4f42-b095-dc599a3a32d3",
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "instanceId": "a6bfc8960ae5e2920a1db4b25bed221da599568bc89bffdda470d4801608efe5"
+    },
+    "id": "cJu7ggkDsbF4JEIV",
+    "tags": []
+  }
